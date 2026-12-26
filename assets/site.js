@@ -146,7 +146,7 @@ function show(title, html) {
 
 on("#privacy", () => show("Privacy", "<p>This site runs on GitHub Pages. GitHub serves the preview and the installer and may log requests, including your IP address.</p><p>The preview runs in your browser. This site doesn’t read your projects, upload your videos or store review notes.</p><p><a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'>GitHub privacy statement</a></p>"));
 on("#login", () => {
-  show("Google sign-in", "<p>Sign-in isn’t available on this site yet. You can watch the demo, download Movie Studio and edit your videos without an account.</p><button id='guest' class='primary'>Continue as guest</button>");
+  show("Google sign-in", "<p>Sign-in isn’t available on this site yet. You can explore the timeline and watch the demo without an account.</p><button id='guest' class='primary'>Continue as guest</button>");
   on("#guest", () => modal.close());
 });
 modal.addEventListener("close", () => panel.replaceChildren());
