@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashemu AI Movie Studio — Sinhala video editor for Windows</title>
+<meta name="description" content="Find scenes, write Sinhala commentary and edit movie and TV reviews in Ashemu AI Movie Studio for Windows.">
+<link rel="icon" href="./assets/mark.svg">
+<link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/ella.png" as="image">
+<link rel="stylesheet" href="./assets/site.css"><script defer src="./assets/site.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z" fill="currentColor"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="cc" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="M10 10c-5-4-5 8 0 4m8-4c-5-4-5 8 0 4"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 12h20M7 3v18M17 3v18M2 7.5h5m10 0h5M2 16.5h5m10 0h5"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/></symbol>
+<symbol id="win" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M1 4l9-1.3v8.4H1zm10.5-1.5L23 1v10H11.5zM1 12.6h9v8.6L1 20zm10.5 0H23V23l-11.5-1.6z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header><div class="wrap top">
+<a href="#overview" class="brand"><img src="./assets/mark.svg" alt="">Ashemu</a>
+<nav id="nav"><a href="#overview" class="current">Overview</a><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#faq">FAQ</a></nav>
+<button id="login"><svg viewBox="0 0 24 24" class="google" aria-hidden="true"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6c-.3 1.4-1.1 2.5-2.3 3.2v2.9h3.7c2.1-2 3.2-4.8 3.2-8.2Z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.4-2.5l-3.7-2.9c-1 .6-2.2 1-3.7 1-2.9 0-5.4-2-6.3-4.6H2v3c1.8 3.6 5.6 6 10 6Z"/><path fill="#fbbc05" d="M5.7 14a6.6 6.6 0 0 1 0-4V7H2a11 11 0 0 0 0 10Z"/><path fill="#ea4335" d="M12 5.4c1.7 0 3.2.6 4.4 1.7L19.6 4A10.8 10.8 0 0 0 2 7l3.7 3c.9-2.6 3.4-4.6 6.3-4.6Z"/></svg><span>Sign in with Google</span></button>
+<button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+</div></header>
+<main>
+<section id="overview">
+<div class="scenery"></div>
+<div class="wrap hero">
+<div class="copy">
+<div class="tag"><svg><use href="#film"/></svg>AI-powered video editor</div>
+<h1>Ashemu AI<br><span>Movie Studio</span></h1>
+<p>Turn movies and TV series into Sinhala reviews with AI scene detection, voiceovers, and subtitles.</p>
+<div class="actions"><a href="https://github.com/udayasri10435/ashemu-ai-movie-studio/releases/download/v0.1.0/AshemuMovieStudio-Setup.exe" class="primary"><svg><use href="#win"/></svg>Download for Windows</a>
+<button class="ghost" id="demo"><svg><use href="#play"/></svg>Watch demo</button></div>
+<div class="meta">Version 0.1.0 <i></i> Windows 64-bit <i></i> 280 MB</div>
+</div>
+<div id="dock">
+<div class="editor" id="editor" role="region" aria-label="Interactive sample timeline">
+<div class="controls">
+<div class="clock"><strong id="now">00:00:10:00</strong><span> / </span>00:00:24:00</div>
+<div class="transport">
+<button id="prev" aria-label="Previous scene"><svg><use href="#skip"/></svg></button>
+<button id="toggle" aria-label="Play"><svg><use href="#play"/></svg></button>
+<button id="next" aria-label="Next scene"><svg><use href="#skip"/></svg></button>
+</div>
+<div class="tools">
+<button id="mute" aria-label="Mute audio" aria-pressed="false"><svg><use href="#sound"/></svg></button>
+<button id="captions" aria-label="Captions" aria-pressed="true"><svg><use href="#cc"/></svg></button>
+<button id="expand" aria-label="Expand player"><svg><use href="#full"/></svg></button>
+</div></div>
+<div class="timeline">
+<div class="labels"><div></div><div><svg><use href="#film"/></svg>Video</div><div><svg><use href="#wave"/></svg>Audio</div><div><svg><use href="#cc"/></svg>Subtitles</div></div>
+<div class="tracks">
+<div class="ruler"></div><div id="frames"></div><div class="audio"><canvas id="amplitude"></canvas></div><div id="subs" lang="si"></div>
+<div id="needle"></div>
+<input id="seek" aria-label="Seek preview in seconds" type="range" min="0" max="24" step="0.04" value="10">
+</div></div></div></div>
+</div>
+</section>
+<section class="wrap section features" id="features">
+<div><div class="overline">Features</div><h2>Make the story yours.</h2>
+<div id="tabs">
+<button aria-pressed="true" data-shot="1">Find the scene</button>
+<p>Detect cuts, compare frames, and mark the shots that support your review. Keep episodes in order as you work through a series.</p>
+<button aria-pressed="false" data-shot="2">Write and record</button>
+<p hidden>Start with an editable Sinhala draft. Record or import your own commentary and check how each line fits its scene.</p>
+<button aria-pressed="false" data-shot="4">Finish your edit</button>
+<p hidden>Trim clips, preview your mix, and check the timing of Sinhala and English subtitles. Export video and separate caption files.</p>
+</div></div>
+<div class="shot s1" id="featureShot" role="img" aria-label="A train crossing Nine Arch Bridge"></div>
+</section>
+<section id="workflow" class="section wrap">
+<div class="overline">How it works</div><h2>Your first movie review</h2>
+<ol><li><h3>Import your footage</h3>Create a project in the Windows app. Add a movie or episode you have permission to use.</li><li><h3>Build a rough cut</h3>Check the detected scenes and choose your angle. Edit the draft and add your own voice.</li><li><h3>Review and export</h3>Preview the timeline, adjust captions and sound, then save the finished review as an MP4.</li></ol>
+<a class="primary" href="https://github.com/udayasri10435/ashemu-ai-movie-studio/releases/download/v0.1.0/AshemuMovieStudio-Setup.exe"><svg><use href="#win"/></svg>Download for Windows</a>
+</section>
+<section class="section wrap faq" id="faq"><h2>FAQs</h2><div>
+<details><summary>Do I need to sign in?</summary><p>No. Download the app and edit offline without an account. Google sign-in isn’t available on this site yet.</p></details>
+<details><summary>Which languages can I use?</summary><p>The editor is designed for Sinhala commentary with Sinhala and English captions. Review draft text and pronunciation before publishing.</p></details>
+<details><summary>Does the editor work offline?</summary><p>Manual edits, template drafts, recording and rendering work offline. Optional local AI models such as Whisper and Ollama need a separate download. Cloud features require internet access.</p></details>
+<details><summary>How do I install the Windows app?</summary><p>Download the 64-bit installer and run it, then open Ashemu AI Movie Studio from Start. The current build is unsigned. You can check the file against the <a href="https://github.com/udayasri10435/ashemu-ai-movie-studio/releases/download/v0.1.0/AshemuMovieStudio-Setup.exe.sha256">SHA-256 checksum</a> before installing.</p></details>
+<details><summary>Where are my files stored?</summary><p>Desktop projects live on your PC. It doesn’t upload your films or read your desktop library.</p></details>
+</div></section>
+</main>
+<footer class="wrap"><a class="brand" href="#overview"><img src="./assets/mark.svg" alt="">Ashemu</a><button id="privacy">Privacy</button><span>© 2026 Ashemu AI Movie Studio</span></footer>
+<dialog id="cinema" aria-label="Ella, sample edit"><div class="screen"><div class="shot"></div><div class="subtitle" lang="si"></div><button class="close" aria-label="Close preview"><svg><use href="#x"/></svg></button></div><div id="movieDock"></div></dialog>
+<dialog id="modal" aria-labelledby="heading"><button class="close" aria-label="Close"><svg><use href="#x"/></svg></button><img src="./assets/mark.svg" alt="" width="40"><h2 id="heading"></h2><div id="panel"></div></dialog>
+<audio src="./assets/railway.mp3" preload="auto" id="audio"></audio>
+</body></html>
