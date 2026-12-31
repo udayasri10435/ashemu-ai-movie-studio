@@ -144,9 +144,138 @@ function show(title, html) {
   if(!modal.open) modal.showModal();
 }
 
-on("#privacy", () => show("Privacy", "<p>This site runs on GitHub Pages. GitHub serves the preview and the installer and may log requests, including your IP address.</p><p>The preview runs in your browser. This site doesn’t read your projects, upload your videos or store review notes.</p><p><a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'>GitHub privacy statement</a></p>"));
-on("#login", () => {
-  show("Google sign-in", "<p>Sign-in isn’t available on this site yet. You can explore the timeline and watch the demo without an account.</p><button id='guest' class='primary'>Continue as guest</button>");
+/* GitHub Pages only. This session controls local UI, never server access. */
+let account = null;
+let expiryTimer;
+let googleLoading;
+
+function loadGoogle() {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+  if (!googleLoading) {
+    googleLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timeout = setTimeout(failed, 12000);
+      function failed() {
+        clearTimeout(timeout);
+        script.remove();
+        googleLoading = null;
+        reject(new Error("Google unavailable"));
+      }
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.onerror = failed;
+      script.onload = () => {
+        clearTimeout(timeout);
+        if (!window.google?.accounts?.id) return failed();
+        resolve(window.google.accounts.id);
+      };
+      document.head.append(script);
+    });
+  }
+  return googleLoading;
+}
+
+function signOut() {
+  clearTimeout(expiryTimer);
+  account = null;
+  $("#login span").textContent = "Sign in with Google";
+  if ($("#draft")) modal.close();
+  window.google?.accounts?.id?.disableAutoSelect();
+}
+
+function showProfile() {
+  show("My review notes", `<p id="email"></p>
+    <label for="draft">Ideas for your next review</label>
+    <textarea id="draft" rows="5" maxlength="3000"></textarea>
+    <p>Notes stay on this browser, even after sign-out. Anyone with access to this browser’s storage can read them. Save an empty note to delete it.</p>
+    <button id="logout">Sign out</button><button class="primary" id="save">Save notes</button>
+    <div id="feedback" role="status"></div>`);
+  $("#email").textContent = account.email;
+  const key = "ashemu-movie-studio:notes:" + account.id;
+  const status = $("#feedback");
+  try {
+    $("#draft").value = localStorage.getItem(key) || "";
+  } catch { status.textContent = "Browser storage is unavailable."; }
+  on("#logout", signOut);
+  on("#save", () => {
+    if (!account || Date.now() >= account.expires) return signOut();
+    const note = $("#draft").value;
+    try {
+      if (note) localStorage.setItem(key, note);
+      else localStorage.removeItem(key);
+      status.textContent = note ? "Notes saved in this browser" : "Notes deleted";
+    } catch { status.textContent = "Couldn’t save. Copy your notes before closing."; }
+  });
+}
+
+function signInPanel(content) {
+  show("Sign in to Ashemu", content + `<button id="guest">Continue as guest</button>`);
   on("#guest", () => modal.close());
+}
+
+function retry(message) {
+  signInPanel(`<p role="alert">${message}</p><button class="primary" id="retry">Try again</button><br>`);
+  on("#retry", openAccount);
+}
+
+async function openAccount() {
+  if (account && Date.now() < account.expires) return showProfile();
+  if (account) signOut();
+  signInPanel(`<p>Save your review notes in this browser. Your videos stay on your PC.</p>
+    <div id="googleButton" role="status">Loading sign-in…</div><br>`);
+  const button = $("#googleButton");
+  const active = () => modal.open && button.isConnected;
+  try {
+    const config = await fetch("./assets/google-client-id.txt", {
+      cache: "no-store", signal: AbortSignal.timeout(10000)
+    });
+    if (!config.ok) throw new Error("Missing configuration");
+    const clientId = (await config.text()).trim();
+    if (!active()) return;
+    if (!clientId) {
+      signInPanel(`<p>Google sign-in is waiting for setup. You can still explore the timeline and watch the demo.</p>`);
+      $("#guest").className = "primary";
+      return;
+    }
+    if (!/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+      throw new Error("Invalid configuration");
+    }
+    const [identity, {verifyGoogle}] = await Promise.all([loadGoogle(), import("./verify.js")]);
+    if (!active()) return;
+    const nonce = crypto.randomUUID();
+    let used = false;
+    identity.initialize({client_id: clientId, nonce, auto_select: false, ux_mode: "popup",
+      callback: async response => {
+        if (used || !active()) return;
+        used = true;
+        button.textContent = "Verifying your account…";
+        try {
+          const user = await verifyGoogle(response.credential, clientId, nonce);
+          if (!active()) return;
+          account = user;
+          expiryTimer = setTimeout(signOut, user.expires - Date.now());
+          $("#login span").textContent = user.name;
+          showProfile();
+        } catch {
+          if (active()) retry("We couldn’t verify your Google account. Please sign in again.");
+        }
+      }
+    });
+    button.replaceChildren();
+    identity.renderButton(button, {
+      theme: "outline", size: "large", text: "signin_with", width: Math.min(330, panel.clientWidth)
+    });
+  } catch {
+    if (active()) retry("Google sign-in couldn’t load. Check your connection and try again.");
+  }
+}
+
+on("#privacy", () => show("Privacy", `<p>GitHub Pages serves this site and may log requests, including your IP address. The demo runs in your browser. Your desktop projects and videos stay on your PC.</p>
+  <p>Opening a configured sign-in loads Google Identity Services. Google handles your password. Your browser verifies your sign-in with Google’s public keys and uses your account ID, name and email. The session ends on sign-out, reload or expiry within an hour.</p>
+  <p>Notes are stored as plain text in this browser, separate for each account. They can be read by anyone with access to this browser’s site data and by other pages on this origin. They don’t sync across devices. Save a blank note to delete it.</p>
+  <p><a href="https://policies.google.com/privacy">Google privacy policy</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a></p>`));
+on("#login", openAccount);
+modal.addEventListener("close", () => { if (!modal.open) panel.replaceChildren(); });
+document.addEventListener("visibilitychange", () => {
+  if (account && Date.now() >= account.expires) signOut();
 });
-modal.addEventListener("close", () => panel.replaceChildren());
